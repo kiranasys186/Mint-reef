@@ -1,2 +1,2 @@
 # Mint-reef
-Nothing fancy in Mint reef, just work I wanted to keep around. Mint reef began as a weekend thing and slowly grew from there. Feel free to look around Mint reef, most of it is self explanatory.
+Dependency-free mint-to-white palettes. Run `node index.js '#2a9d8f' 5`; import with `const { mintReef } = require('./index.js')`. Test: `node test.js`.
