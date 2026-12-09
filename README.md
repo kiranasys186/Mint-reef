@@ -1,2 +1,4 @@
 # Mint-reef
 Dependency-free mint-to-white palettes. Run `node index.js '#2a9d8f' 5`; import with `const { mintReef } = require('./index.js')`. Test: `node test.js`.
+
+The CLI step count defaults to 5 and accepts decimal digits representing an integer from 2 to 16. Whitespace, signs, fractions, hexadecimal, and exponent notation are rejected. The exported `parseStepCount(value)` helper applies the same rules to strings and returns 5 when omitted.

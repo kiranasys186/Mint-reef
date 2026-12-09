@@ -1,7 +1,7 @@
 'use strict';
 
 function mintReef(base = '#2a9d8f', steps = 5) {
-  if (typeof base !== 'string' || !/^#[0-9a-f]{6}$/i.test(base)) {
+  if (typeof base !== 'string' || base.length !== 7 || !/^#[0-9a-f]{6}$/i.test(base)) {
     throw new TypeError('Base must be a six-digit hex color, like #2a9d8f.');
   }
   if (!Number.isInteger(steps) || steps < 2 || steps > 16) {
@@ -17,12 +17,23 @@ function mintReef(base = '#2a9d8f', steps = 5) {
   });
 }
 
-module.exports = { mintReef };
+function parseStepCount(value = '5') {
+  if (typeof value !== 'string' || value.length === 0 || /[^0-9]/.test(value)) {
+    throw new RangeError('Steps must be an integer from 2 to 16.');
+  }
+  const steps = Number(value);
+  if (!Number.isInteger(steps) || steps < 2 || steps > 16) {
+    throw new RangeError('Steps must be an integer from 2 to 16.');
+  }
+  return steps;
+}
+
+module.exports = { mintReef, parseStepCount };
 
 if (require.main === module) {
   try {
     const [base, count] = process.argv.slice(2);
-    const palette = mintReef(base, count === undefined ? undefined : Number(count));
+    const palette = mintReef(base, parseStepCount(count));
     process.stdout.write(palette.join('\n') + '\n');
   } catch (error) {
     process.stderr.write(error.message + '\n');
