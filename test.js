@@ -1,7 +1,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { mintReef, parseStepCount } = require('./index.js');
+const { mintReef, parseStepCount, parseCliArgs } = require('./index.js');
 
 assert.deepEqual(mintReef('#000000', 3), ['#000000', '#808080', '#ffffff']);
 assert.deepEqual(mintReef('#2A9D8F', 2), ['#2a9d8f', '#ffffff']);
@@ -41,6 +41,38 @@ for (const count of [
   assert.throws(() => parseStepCount(count), {
     name: 'RangeError',
     message: 'Steps must be an integer from 2 to 16.'
+  });
+}
+
+assert.deepEqual(parseCliArgs(), { base: undefined, steps: 5 });
+assert.deepEqual(parseCliArgs([]), { base: undefined, steps: 5 });
+assert.deepEqual(parseCliArgs(['#000000']), { base: '#000000', steps: 5 });
+const args = ['#000000', '03'];
+const parsed = parseCliArgs(args);
+assert.deepEqual(parsed, { base: '#000000', steps: 3 });
+assert.deepEqual(args, ['#000000', '03']);
+assert.deepEqual(mintReef(parsed.base, parsed.steps), [
+  '#000000', '#808080', '#ffffff'
+]);
+
+for (const extra of [['extra'], ['extra', 'another'], ['']]) {
+  assert.throws(() => parseCliArgs(['#000000', '3', ...extra]), {
+    name: 'RangeError',
+    message: 'Expected at most two arguments: [base] [steps].'
+  });
+}
+
+for (const count of ['', '3.0', '17']) {
+  assert.throws(() => parseCliArgs(['#000000', count]), {
+    name: 'RangeError',
+    message: 'Steps must be an integer from 2 to 16.'
+  });
+}
+
+for (const value of [null, '#000000', 3, {}]) {
+  assert.throws(() => parseCliArgs(value), {
+    name: 'TypeError',
+    message: 'Arguments must be an array.'
   });
 }
 

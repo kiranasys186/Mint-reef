@@ -28,12 +28,23 @@ function parseStepCount(value = '5') {
   return steps;
 }
 
-module.exports = { mintReef, parseStepCount };
+function parseCliArgs(args = []) {
+  if (!Array.isArray(args)) {
+    throw new TypeError('Arguments must be an array.');
+  }
+  if (args.length > 2) {
+    throw new RangeError('Expected at most two arguments: [base] [steps].');
+  }
+  const [base, count] = args;
+  return { base, steps: parseStepCount(count) };
+}
+
+module.exports = { mintReef, parseStepCount, parseCliArgs };
 
 if (require.main === module) {
   try {
-    const [base, count] = process.argv.slice(2);
-    const palette = mintReef(base, parseStepCount(count));
+    const { base, steps } = parseCliArgs(process.argv.slice(2));
+    const palette = mintReef(base, steps);
     process.stdout.write(palette.join('\n') + '\n');
   } catch (error) {
     process.stderr.write(error.message + '\n');
