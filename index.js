@@ -35,6 +35,9 @@ function parseCliArgs(args = []) {
   if (args.length > 2) {
     throw new RangeError('Expected at most two arguments: [base] [steps].');
   }
+  if (args.length === 1 && (args[0] === '--help' || args[0] === '-h')) {
+    return { help: true };
+  }
   const [base, count] = args;
   return { base, steps: parseStepCount(count) };
 }
@@ -43,9 +46,18 @@ module.exports = { mintReef, parseStepCount, parseCliArgs };
 
 if (require.main === module) {
   try {
-    const { base, steps } = parseCliArgs(process.argv.slice(2));
-    const palette = mintReef(base, steps);
-    process.stdout.write(palette.join('\n') + '\n');
+    const options = parseCliArgs(process.argv.slice(2));
+    if (options.help) {
+      process.stdout.write(
+        'Usage: node index.js [base] [steps]\n' +
+        'Base: six-digit hex color (default: #2a9d8f).\n' +
+        'Steps: decimal integer from 2 to 16 (default: 5).\n' +
+        'Use --help or -h alone to show this help.\n'
+      );
+    } else {
+      const palette = mintReef(options.base, options.steps);
+      process.stdout.write(palette.join('\n') + '\n');
+    }
   } catch (error) {
     process.stderr.write(error.message + '\n');
     process.exitCode = 1;

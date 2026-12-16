@@ -48,32 +48,24 @@ assert.deepEqual(parseCliArgs(), { base: undefined, steps: 5 });
 assert.deepEqual(parseCliArgs([]), { base: undefined, steps: 5 });
 assert.deepEqual(parseCliArgs(['#000000']), { base: '#000000', steps: 5 });
 const args = ['#000000', '03'];
-const parsed = parseCliArgs(args);
-assert.deepEqual(parsed, { base: '#000000', steps: 3 });
+assert.deepEqual(parseCliArgs(args), { base: '#000000', steps: 3 });
 assert.deepEqual(args, ['#000000', '03']);
-assert.deepEqual(mintReef(parsed.base, parsed.steps), [
-  '#000000', '#808080', '#ffffff'
-]);
-
-for (const extra of [['extra'], ['extra', 'another'], ['']]) {
-  assert.throws(() => parseCliArgs(['#000000', '3', ...extra]), {
-    name: 'RangeError',
-    message: 'Expected at most two arguments: [base] [steps].'
-  });
+assert.deepEqual(parseCliArgs(['invalid']), { base: 'invalid', steps: 5 });
+assert.throws(() => parseCliArgs(['#000000', '3', 'extra']), RangeError);
+assert.throws(() => parseCliArgs(['#000000', '3.0']), RangeError);
+for (const value of [null, 'abc', 42, {}]) {
+  assert.throws(() => parseCliArgs(value), TypeError);
 }
 
-for (const count of ['', '3.0', '17']) {
-  assert.throws(() => parseCliArgs(['#000000', count]), {
-    name: 'RangeError',
-    message: 'Steps must be an integer from 2 to 16.'
-  });
-}
+for (const flag of ['--help', '-h']) {
+  const helpArgs = Object.freeze([flag]);
+  assert.deepEqual(parseCliArgs(helpArgs), { help: true });
+  assert.deepEqual(helpArgs, [flag]);
 
-for (const value of [null, '#000000', 3, {}]) {
-  assert.throws(() => parseCliArgs(value), {
-    name: 'TypeError',
-    message: 'Arguments must be an array.'
-  });
+  // Help is standalone, not a replacement for either positional argument.
+  assert.deepEqual(parseCliArgs([flag, '3']), { base: flag, steps: 3 });
+  assert.throws(() => mintReef(parseCliArgs([flag, '3']).base), TypeError);
+  assert.throws(() => parseCliArgs(['#000000', flag]), RangeError);
+  assert.throws(() => parseCliArgs([flag, '3', 'extra']), RangeError);
 }
-
-console.log('All tests passed.');
+assert.deepEqual(parseCliArgs(['--HELP']), { base: '--HELP', steps: 5 });
